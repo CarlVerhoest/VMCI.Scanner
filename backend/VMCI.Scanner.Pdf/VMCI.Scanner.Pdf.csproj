@@ -10,6 +10,8 @@
     <PackageReference Include="Azure.AI.DocumentIntelligence" Version="1.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <!-- Pins a patched version of a transitive dependency (CVE-2026-84008, CVE-2026-70162); vulnerable up to 10.0.12. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
 </Project>
