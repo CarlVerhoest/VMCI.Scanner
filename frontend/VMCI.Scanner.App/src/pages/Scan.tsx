@@ -12,6 +12,7 @@ import { DocumentScanner, type ScannedPage } from '../scanner'
 import { documentService, type CreatedPdf, type DocumentCapabilities } from '../services/documentService'
 import { recipientDisplayName, recipientService, type Recipient } from '../services/recipientService'
 import { getErrorMessage } from '../services/apiError'
+import { useAuth } from '../contexts/AuthContext'
 import { PageHeader, SectionHeader, Selector, ShareActions } from '@vmci/ui'
 
 const scannerLabels = { done: 'Pdf maken' }
@@ -207,6 +208,7 @@ interface EmailSectionProps {
 
 /** "Mailen naar..." the account's fixed recipients, plus adding a new address to that list. */
 function EmailSection({ pdf, fileName, onSent, onError }: EmailSectionProps) {
+  const ownEmail = useAuth().user?.email.toLowerCase()
   const [recipients, setRecipients] = useState<Recipient[]>([])
   const [selected, setSelected] = useState<Recipient | null>(null)
   const [isAdding, setIsAdding] = useState(false)
@@ -218,12 +220,14 @@ function EmailSection({ pdf, fileName, onSent, onError }: EmailSectionProps) {
     recipientService.getMine().then(
       (list) => {
         setRecipients(list)
-        if (list.length === 1) setSelected(list[0])
+        // The account's own address is the default; otherwise a sole recipient.
+        const own = list.find((r) => r.email.toLowerCase() === ownEmail)
+        setSelected(own ?? (list.length === 1 ? list[0] : null))
         if (list.length === 0) setIsAdding(true)
       },
       (err) => onError(getErrorMessage(err, 'De ontvangers konden niet geladen worden.'))
     )
-  }, [onError])
+  }, [onError, ownEmail])
 
   const addRecipient = async () => {
     try {
